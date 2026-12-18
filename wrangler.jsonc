@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "whatsapp-bot-starter",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // Every minute: drains the broadcast outbox (rate limited), sends reminders, queues no-show and recall follow-ups.
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "whatsapp-bot",
+      // `wrangler d1 create whatsapp-bot` prints the id: paste it here.
+      "database_id": "REPLACE_WITH_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Bot config to use: "generic" or "dental" (src/verticals).
+    "VERTICAL": "dental",
+    "GRAPH_VERSION": "v26.0",
+    // Broadcast messages sent per cron run (one run per minute).
+    "SEND_PER_MINUTE": "60",
+    // Safety cap per 24 h. Meta starts new portfolios at 250 unique users/day; raise after verification.
+    "DAILY_LIMIT": "250",
+    // Paraguay is UTC-3 all year.
+    "UTC_OFFSET_MINUTES": "-180",
+    // Optional: approved UTILITY template used for reminders outside the 24 h window. Empty = no reminders.
+    "REMINDER_TEMPLATE": "",
+    "REMINDER_TEMPLATE_LANGUAGE": "es"
+  }
+  // Secrets (never in this file): WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID,
+  // WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN, ADMIN_TOKEN.
+}
